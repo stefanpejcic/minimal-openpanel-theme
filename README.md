@@ -1,0 +1,1 @@
+# minimal-openpanel-theme
