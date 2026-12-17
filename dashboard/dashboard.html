@@ -1,0 +1,375 @@
+{{define "alpine_plugins"}}
+    <script defer src="{{static "vendor/alpinejs/alpinejs3xx-collapse.min.js"}}"></script>
+{{end}}
+
+{{define "icon_section"}}
+{{/* Minimal: one row per section, the grey name on the left and its tools as icon + label, always open */}}
+{{if .Section.Items}}
+        <div
+          data-section-id="{{.Section.Key}}"
+          class="mn-tsec"
+        >
+          <div class="mn-tsec-head cursor-move active:cursor-grabbing" id="section-title-{{.Section.Key}}">
+            <h2 class="mn-tsec-title">{{.Section.Title}}</h2>
+          </div>
+
+          <div id="section-icons-{{.Section.Key}}" class="mn-tgrid">
+            {{$upsellPlanName := .UpsellPlanName}}
+            {{$upsellURL := .UpsellURL}}
+            {{range .Section.Items}}
+              {{if .Disabled}}
+                <a data-label="{{lower .Label}}" x-show="!find || $el.dataset.label.includes(find.toLowerCase())" title="{{if $upsellPlanName}}{{$.T.Get "Upgrade to"}} {{$upsellPlanName}} {{$.T.Get "to use this feature."}}{{else}}{{$.T.Get "Not included in your plan. Contact your administrator to enable it."}}{{end}}"
+                   {{if $upsellURL}}href="/dashboard/upgrade"{{else}}href="#" onclick="return false;"{{end}}
+                   class="mn-tool mn-tool-off"><i class="{{.Icon}}" aria-hidden="true"></i><span>{{.Label}}</span></a>
+              {{else}}
+                <a href="{{.Href}}" target="{{if .Target}}{{.Target}}{{else}}_self{{end}}" data-label="{{lower .Label}}" x-show="!find || $el.dataset.label.includes(find.toLowerCase())" class="mn-tool"><i class="{{.Icon}}" aria-hidden="true"></i><span>{{.Label}}</span></a>
+              {{end}}
+            {{end}}
+          </div>
+        </div>
+{{end}}
+{{end}}
+
+{{define "modern_section"}}
+{{if .Section.Items}}
+        <div
+          data-section-id="{{.Section.Key}}"
+          x-data='{
+            open: (function() {
+              const s = localStorage.getItem("section_state_" + {{toJSON .Section.Key}});
+              return s === null ? true : s === "true";
+            })(),
+            toggleOpen() {
+              this.open = !this.open;
+              localStorage.setItem("section_state_" + {{toJSON .Section.Key}}, this.open);
+            }
+          }'
+          class="mb-4 overflow-hidden rounded-md border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950"
+        >
+          <div class="flex items-center justify-between gap-4 px-4 py-3 border-b border-gray-200 dark:border-gray-800 cursor-move active:cursor-grabbing" id="section-title-{{.Section.Key}}">
+            <h2 class="flex items-center gap-3 text-sm font-semibold text-gray-900 dark:text-gray-50">
+              {{if .Section.Icon}}<span class="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-500 dark:bg-blue-950/70 dark:text-blue-400" aria-hidden="true"><i class="{{.Section.Icon}}"></i></span>{{end}}
+              {{.Section.Title}}
+            </h2>
+
+            <button type="button" @click="toggleOpen" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2" :aria-label="open ? '{{.T.Get "Hide icons"}}' : '{{.T.Get "Show icons"}}'" :aria-expanded="open" :aria-controls="'section-icons-{{.Section.Key}}'">
+              <i class="ri-arrow-up-s-line inline-block text-xl leading-none" x-show="open" x-cloak aria-hidden="true"></i>
+              <i class="ri-arrow-down-s-line inline-block text-xl leading-none" x-show="!open" x-cloak aria-hidden="true"></i>
+              <span x-text="open ? '{{.T.Get "Hide icons"}}' : '{{.T.Get "Show icons"}}'" class="sr-only"></span>
+            </button>
+          </div>
+
+          <div id="section-icons-{{.Section.Key}}" class="grid grid-cols-2 gap-x-2 gap-y-0.5 p-2" x-show="open" x-collapse>
+            {{$upsellPlanName := .UpsellPlanName}}
+            {{$upsellURL := .UpsellURL}}
+            {{range .Section.Items}}
+              {{if .Disabled}}
+                <a title="{{if $upsellPlanName}}{{$.T.Get "Upgrade to"}} {{$upsellPlanName}} {{$.T.Get "to use this feature."}}{{else}}{{$.T.Get "Not included in your plan. Contact your administrator to enable it."}}{{end}}"
+                   {{if $upsellURL}}href="/dashboard/upgrade"{{else}}href="#" onclick="return false;"{{end}}
+                   class="flex min-h-10 min-w-0 items-center gap-2.5 rounded-md px-2 py-1 text-[13px] leading-4 text-gray-600 opacity-55 cursor-not-allowed dark:text-gray-400">
+                  <span class="inline-flex size-7 shrink-0 items-center justify-center text-[22px] leading-none text-gray-900 dark:text-gray-50" aria-hidden="true"><i class="{{.Icon}}"></i></span>
+                  <span class="leading-tight">{{.Label}}</span>
+                </a>
+              {{else}}
+                <a href="{{.Href}}" target="{{if .Target}}{{.Target}}{{else}}_self{{end}}" class="flex min-h-10 min-w-0 items-center gap-2.5 rounded-md px-2 py-1 text-[13px] leading-4 text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-900/60 dark:hover:text-gray-50">
+                  <span class="inline-flex size-7 shrink-0 items-center justify-center text-[22px] leading-none text-gray-900 dark:text-gray-50" aria-hidden="true"><i class="{{.Icon}}"></i></span>
+                  <span class="leading-tight">{{.Label}}</span>
+                </a>
+              {{end}}
+            {{end}}
+          </div>
+        </div>
+{{end}}
+{{end}}
+
+{{define "page_tabs_right"}}
+<!-- Minimal: Overview / Tools are plain tabs on the left of the tabs row, like every other page's -->
+  <div id="tour-dashboard-view" class="mn-viewtabs" x-data="{ view: {{toJSON .View}} }" role="group" aria-label="{{.T.Get "Dashboard view"}}">
+    <button type="button" class="mn-viewtab" aria-pressed="{{if eq .View "overview"}}true{{else}}false{{end}}" :aria-pressed="(view === 'overview').toString()" @click="view = 'overview'; $dispatch('dashboard-view', 'overview')">{{.T.Get "Overview"}}</button>
+    <button type="button" class="mn-viewtab" aria-pressed="{{if eq .View "tools"}}true{{else}}false{{end}}" :aria-pressed="(view === 'tools').toString()" @click="view = 'tools'; $dispatch('dashboard-view', 'tools')">{{.T.Get "Tools"}}</button>
+  </div>
+{{end}}
+
+{{define "content"}}
+<!-- START minimal/dashboard/dashboard.html, the built-in one with the Minimal header -->
+
+<script src="{{static "vendor/sortablejs/Sortable.min.js"}}"></script>
+<style>.cursor-move { cursor: move; } .cursor-grabbing:active { cursor: grab; } .\-left-4 { left:0!important;} .dashboard-locked .cursor-move { cursor: default; }</style>
+{{if eq .MenuStyle "modern"}}
+<!-- utilities missing from dist/output.css -->
+<style>
+.px-1\.5 { padding-left: .375rem; padding-right: .375rem; } .py-1\.5 { padding-top: .375rem; padding-bottom: .375rem; }
+@media (min-width: 80rem) { .xl\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+{{end}}
+
+<div x-data="{
+        view: {{toJSON .View}},
+        find: '',
+        setView(v) { this.view = v; document.cookie = 'dashboard_view=' + v + '; path=/; max-age=31536000; SameSite=Lax'; if (v === 'tools') this.$nextTick(() => this.$refs.find && this.$refs.find.focus({ preventScroll: true })) }
+    }" @dashboard-view.window="setView($event.detail)">
+
+<!-- Minimal: account header like the illustrations on openpanel.com, name and chips, then the plan limits with thin meters -->
+<div class="mn-dash-head">
+  <div class="mn-dash-row">
+    <div class="min-w-0">
+      <h1 class="mn-title">{{.CurrentUsername}}{{if .IPAddress}}<span class="mn-dim"> · {{.IPAddress}}</span>{{end}}</h1>
+      <div class="mn-chips">
+        <span class="mn-chip mn-chip-ok">● {{.T.Get "Active"}}</span>
+        {{if .HostingPlanName}}<span class="mn-chip mn-chip-info">{{.HostingPlanName}}</span>{{end}}
+        {{if and .UserAllowed.twofa (eq .TwofaNag "yes")}}{{if .TwofaEnabled}}<span class="mn-chip mn-chip-ok" title="{{.TwofaStatusMessage}}">2FA</span>{{else}}<form method="POST" action="/account/2fa" class="contents"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><input type="hidden" name="twofa_active" value="on"><button type="submit" class="mn-chip mn-chip-warn" title="{{.TwofaStatusMessage}}">{{.T.Get "2FA is off"}} · {{.T.Get "Turn on"}} &rarr;</button></form>{{end}}{{end}}
+      </div>
+    </div>
+    <div class="mn-dash-actions">
+  {{if or .UserAllowed.domains .UserAllowed.autoinstaller}}
+    <div id="tour-add-buttons" class="flex shrink-0 flex-wrap gap-2">
+      {{if .UserAllowed.domains}}{{if .DomainsFull}}<span role="link" aria-disabled="true" tabindex="0" title="{{.T.Get "You have used all %(n)s domains on your plan." "n" (print .DomainsLimit)}}" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"><i class="ri-global-line" aria-hidden="true"></i>{{.T.Get "Add domain"}}</span>{{else}}<a href="/domains/new" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60"><i class="ri-global-line" aria-hidden="true"></i>{{.T.Get "Add domain"}}</a>{{end}}{{end}}
+      {{if .UserAllowed.autoinstaller}}{{if .SitesFull}}<span role="link" aria-disabled="true" tabindex="0" title="{{.T.Get "You have used all %(n)s websites on your plan." "n" (print .WebsitesLimit)}}" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600"><i class="ri-add-line" aria-hidden="true"></i>{{.T.Get "New website"}}</span>{{else}}<a href="/auto-installer" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600"><i class="ri-add-line" aria-hidden="true"></i>{{.T.Get "New website"}}</a>{{end}}{{end}}
+    </div>
+    {{end}}
+  <div class="min-w-0 lg:pt-1" x-show="view === 'tools'"{{if ne .View "tools"}} style="display: none"{{end}}>
+  <label id="tour-tool-finder" class="relative block w-full lg:w-96" data-page-find>
+    <span class="sr-only">{{.T.Get "Find a tool"}}</span>
+    <i class="ri-search-line pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-gray-400" aria-hidden="true"></i>
+    <input type="search" x-model="find" x-ref="find"{{if eq .View "tools"}} autofocus{{end}} placeholder="{{.T.Get "Find a tool: DNS, PHP version, backups..."}}" class="block w-full appearance-none rounded-md border border-gray-300 bg-white py-2 pr-2.5 pl-8 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30">
+  </label>
+  </div>
+    </div>
+  </div>
+  {{with .PlanTiles}}
+  <div class="mn-limits-wrap" x-show="view === 'overview'"{{if ne $.View "overview"}} style="display: none"{{end}}>
+    <div class="mn-label">{{$.T.Get "Limits"}}</div>
+    {{/* the meter turns amber from 90% of the limit and red once it's reached */}}
+    <dl id="tour-plan-usage" aria-label="{{$.T.Get "Plan usage"}}" class="mn-limits">
+      {{range .}}
+      <div id="plan_tile_{{.Key}}">
+        <dt>{{.Label}}</dt>
+        <dd>
+          <a href="{{.Href}}" title="{{if .Limit}}{{.Pct}}%{{else}}{{$.T.Get "Unlimited"}}{{end}}"><span class="{{if and .Limit (ge .Pct 100)}}mn-bad{{else if and .Limit (ge .Pct 90)}}mn-warn{{end}}">{{.Used}}</span><span class="mn-dim"> / {{if .Limit}}{{.Limit}}{{else}}∞{{end}}</span></a>
+          <span class="mn-meter" aria-hidden="true">{{if .Limit}}<span class="{{if ge .Pct 100}}mn-bad{{else if ge .Pct 90}}mn-warn{{end}}" style="width: {{.Pct}}%"></span>{{end}}</span>
+        </dd>
+      </div>
+      {{end}}
+    </dl>
+  </div>
+  {{end}}
+</div>
+
+{{/* Tools find box sits on its own row so the right column starts level with the first block */}}
+
+
+<div class="px-4 pt-6 pb-6 sm:px-6">
+  <div class="flex flex-col space-y-4 w-full min-w-0">
+
+    {{template "custommessage" .}}
+
+    {{$root := .}}
+
+    <!-- Minimal overview: one column like the openpanel.com illustrations, grey labels and thin lines, no cards -->
+    <div class="mn-ov" x-show="view === 'overview'"{{if ne .View "overview"}} style="display: none"{{end}}>
+
+      {{if $root.ShowSites}}
+      <section class="mn-sec" data-widget="sites">
+        <div class="mn-sec-head"><span class="mn-label">{{$root.T.Get "Websites"}}</span><a href="/sites" class="mn-more">{{$root.T.Get "View all"}} &rarr;</a></div>
+        {{with .Websites}}
+        <div class="mn-rows">
+          {{range .}}
+          <div class="mn-row">
+            <a href="{{.Href}}" class="mn-row-main">
+              <span class="mn-row-name">{{.Name}}</span>
+              <span class="mn-row-sub">{{.Type}}{{if .RunsOn}} · {{.RunsOn}}{{end}}</span>
+            </a>
+            {{if .Suspended}}<span class="mn-chip mn-chip-bad">{{$root.T.Get "Suspended"}}</span>
+            {{else if eq .StateLabel "Stopped"}}<span class="mn-chip">{{$root.T.Get "Stopped"}}</span>
+            {{else if eq .StateLabel "Running"}}<span class="mn-chip mn-chip-ok">{{$root.T.Get "Running"}}</span>
+            {{else}}<span class="mn-chip mn-chip-ok">{{$root.T.Get "Active"}}</span>{{end}}
+            <span class="mn-row-actions">
+              <a href="https://{{.Name}}" target="_blank" rel="noopener" class="mn-pill">{{$root.T.Get "Open"}}</a>
+              <a href="{{.Href}}" class="mn-pill">{{$root.T.Get "Manage"}}</a>
+            </span>
+          </div>
+          {{end}}
+        </div>
+        {{else}}
+        <p class="mn-empty-line">{{$root.T.Get "No websites yet"}}{{if $root.UserAllowed.autoinstaller}} · <a href="/auto-installer">{{$root.T.Get "Install an app"}} &rarr;</a>{{end}}</p>
+        {{end}}
+      </section>
+      {{else}}{{with $root.AltList}}
+      <section class="mn-sec" data-widget="sites">
+        <div class="mn-sec-head"><span class="mn-label">{{$root.T.Get .Title}}</span><a href="{{.Href}}" class="mn-more">{{$root.T.Get "View all"}} &rarr;</a></div>
+        {{if .Rows}}
+        <div class="mn-rows">
+          {{$l := .}}
+          {{range .Rows}}
+          <div class="mn-row">
+            <a href="{{.Href}}" class="mn-row-main">
+              <span class="mn-row-name">{{.Name}}</span>
+              {{if or .Sub (and $l.HasType .TypeLabel)}}<span class="mn-row-sub">{{if and $l.HasType .TypeLabel}}{{.TypeLabel}}{{end}}{{if and .Sub $l.HasType .TypeLabel}} · {{end}}{{.Sub}}</span>{{end}}
+            </a>
+            {{if $l.MetaLabel}}<span class="mn-row-meta">{{.Meta}}</span>{{end}}
+            {{if $l.HasState}}<span class="mn-chip{{if eq .State "Running"}} mn-chip-ok{{end}}">{{$root.T.Get .State}}</span>{{end}}
+            <span class="mn-row-actions"><a href="{{.Href}}" class="mn-pill">{{$root.T.Get "Manage"}}</a></span>
+          </div>
+          {{end}}
+        </div>
+        {{else}}
+        <p class="mn-empty-line">{{$root.T.Get .Empty}} · <a href="{{.Href}}">{{$root.T.Get "Open"}} &rarr;</a></p>
+        {{end}}
+      </section>
+      {{end}}{{end}}
+
+      <section class="mn-sec" data-widget="usage"
+               x-data="{ r: { disk: {}, inodes: {}, cpu: {}, mem: {} }, tone(p) { p = parseFloat(p) || 0; return p >= 90 ? 'mn-bad' : p >= 70 ? 'mn-warn' : '' }, w(p) { return Math.min(100, parseFloat(p) || 0) + '%' } }"
+               @dashboard-resources.window="r = $event.detail">
+        <div class="mn-sec-head"><span class="mn-label">{{$root.T.Get "Usage"}}</span>{{if $root.UserAllowed.usage}}<a href="/server/usage" class="mn-more">{{$root.T.Get "View details"}} &rarr;</a>{{end}}</div>
+        <div class="mn-limits">
+          <a href="/disk-usage" class="mn-use">
+            <span class="mn-use-k">{{$root.T.Get "Storage"}}</span>
+            <span class="mn-use-v"><span x-text="(r.disk.percentage ?? 0) + '%'">0%</span> <span class="mn-dim" x-text="r.disk.allocated ? r.disk.used + ' {{$root.T.Get "of"}} ' + r.disk.allocated : (r.disk.used || '')"></span></span>
+            <span class="mn-meter"><span :class="tone(r.disk.percentage)" :style="{ width: w(r.disk.percentage) }"></span></span>
+          </a>
+          <a href="/inodes-explorer" class="mn-use">
+            <span class="mn-use-k">{{$root.T.Get "Inodes"}}</span>
+            <span class="mn-use-v"><span x-text="(r.inodes.percentage ?? 0) + '%'">0%</span> <span class="mn-dim" x-text="r.inodes.allocated ? r.inodes.used + ' {{$root.T.Get "of"}} ' + r.inodes.allocated : (r.inodes.used || '')"></span></span>
+            <span class="mn-meter"><span :class="tone(r.inodes.percentage)" :style="{ width: w(r.inodes.percentage) }"></span></span>
+          </a>
+          {{/* CPU and memory only show with the usage module, some hosts don't sell them on plans */}}
+          {{if $root.UserAllowed.usage}}
+          <a href="/server/usage" class="mn-use">
+            <span class="mn-use-k">{{$root.T.Get "CPU"}}</span>
+            <span class="mn-use-v"><span x-text="(r.cpu.percentage ?? 0) + '%'">0%</span> <span class="mn-dim" x-text="r.cpu.allocated ? r.cpu.used + ' {{$root.T.Get "of"}} ' + r.cpu.allocated : (r.cpu.used || '')"></span></span>
+            <span class="mn-meter"><span :class="tone(r.cpu.visual)" :style="{ width: w(r.cpu.visual) }"></span></span>
+          </a>
+          <a href="/server/usage" class="mn-use">
+            <span class="mn-use-k">{{$root.T.Get "Memory"}}</span>
+            <span class="mn-use-v"><span x-text="(r.mem.percentage ?? 0) + '%'">0%</span> <span class="mn-dim" x-text="r.mem.allocated ? r.mem.used + ' {{$root.T.Get "of"}} ' + r.mem.allocated : (r.mem.used || '')"></span></span>
+            <span class="mn-meter"><span :class="tone(r.mem.percentage)" :style="{ width: w(r.mem.percentage) }"></span></span>
+          </a>
+          {{end}}
+        </div>
+      </section>
+
+      <section class="mn-sec" id="dashboard_info" x-data="{ copied: '', copy(t) { navigator.clipboard && navigator.clipboard.writeText(t).then(() => { this.copied = t; setTimeout(() => this.copied = '', 1500) }) } }">
+        <div class="mn-sec-head"><span class="mn-label">{{$root.T.Get "Account"}}</span>{{if $root.UserAllowed.info}}<a href="/server/info" class="mn-more">{{$root.T.Get "View"}} &rarr;</a>{{end}}</div>
+        <dl class="mn-limits mn-facts">
+          <div><dt>{{$root.T.Get "Current user"}}</dt><dd>{{if $root.UserAllowed.account}}<a href="/account">{{$root.CurrentUsername}}</a>{{else}}{{$root.CurrentUsername}}{{end}}</dd></div>
+          {{if $root.HostingPlanName}}<div><dt>{{$root.T.Get "Hosting plan"}}</dt><dd>{{if $root.UserAllowed.info}}<a href="/server/info#plan">{{$root.HostingPlanName}}</a>{{else}}{{$root.HostingPlanName}}{{end}}</dd></div>{{end}}
+          {{if $root.IPAddress}}<div><dt>{{$root.T.Get "IP address"}}</dt><dd><button type="button" class="mn-copy" @click="copy({{toJSON $root.IPAddress}})" :title="copied ? '{{$root.T.Get "Copied"}}' : '{{$root.T.Get "Copy"}}'">{{$root.IPAddress}}</button></dd></div>{{end}}
+          <div><dt>{{$root.T.Get "Last login IP address"}}</dt><dd>{{if $root.LastIP}}{{if $root.UserAllowed.login_history}}<a href="/account/login-history">{{$root.LastIP}}</a>{{else}}{{$root.LastIP}}{{end}}{{if $root.LastLoginAgo}} <span class="mn-dim" title="{{$root.LastLoginTime}}">{{$root.LastLoginAgo}}</span>{{end}}{{else}}<span class="mn-dim">/</span>{{end}}</dd></div>
+          {{if and $root.UserAllowed.domains $root.NS1 $root.NS2}}<div><dt>{{$root.T.Get "Nameservers"}}</dt><dd><button type="button" class="mn-copy" @click="copy({{toJSON (printf "%s\n%s" $root.NS1 $root.NS2)}})" :title="copied ? '{{$root.T.Get "Copied"}}' : '{{$root.T.Get "Copy"}}'"><span>{{$root.NS1}}</span><span>{{$root.NS2}}</span>{{if $root.NS3}}<span>{{$root.NS3}}</span>{{end}}</button></dd></div>{{end}}
+        </dl>
+      </section>
+
+      {{with $root.QuickActions}}
+      <section class="mn-sec" data-widget="quick">
+        <div class="mn-sec-head"><span class="mn-label">{{$root.T.Get "Quick actions"}}</span><a href="#" @click.prevent="setView('tools')" class="mn-more">{{$root.T.Get "All tools"}} &rarr;</a></div>
+        <div class="mn-pills">{{range .}}<a href="{{.Href}}" {{if .Target}}target="{{.Target}}"{{end}} class="mn-pill">{{.Label}}</a>{{end}}</div>
+      </section>
+      {{end}}
+
+      <section class="mn-sec mn-howto">{{template "howto" $root}}</section>
+    </div>
+
+    <!-- tools: the sortable, collapsible sections with a find box over them -->
+    <div class="space-y-4" x-show="view === 'tools'"{{if ne .View "tools"}} style="display: none"{{end}} @keydown.slash.window="if (view === 'tools' && !$event.target.closest('input, textarea, select, [contenteditable]')) { $event.preventDefault(); $refs.find.focus() }">
+      <div id="dashboard-sortable-area" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        {{range .Sections}}
+        <div id="wrapper-{{.Key}}" data-id="{{.Key}}" data-labels="{{range .Items}}{{lower .Label}}|{{end}}" x-show="!find || $el.dataset.labels.includes(find.toLowerCase())">
+          {{if eq $root.CustomSectionPosition (printf "before_%s" .Key)}}
+            {{template "customsection" $root}}
+          {{end}}
+          {{template "icon_section" (dict "Section" . "UserAllowedJSON" $root.UserAllowedJSON "T" $root.T "UpsellPlanName" $root.UpsellPlanName "UpsellURL" $root.UpsellURL)}}
+        </div>
+        {{end}}
+      </div>
+      <div class="flex flex-col items-center justify-center rounded-md border border-dashed border-gray-300 px-4 py-10 text-center dark:border-gray-800" x-show="find && ![...$el.parentElement.querySelectorAll('[data-labels]')].some(s => s.dataset.labels.includes(find.toLowerCase()))" x-cloak>
+        <i class="ri-search-line text-2xl leading-none text-gray-400 dark:text-gray-600" aria-hidden="true"></i>
+        <p class="mt-3 font-medium text-gray-900 dark:text-gray-50">{{.T.Get "No tool matches"}}</p>
+        <p class="mt-1 text-sm text-gray-500">{{.T.Get "Try another word."}}</p>
+      </div>
+      <!-- layout controls only matter here, where sections can be dragged and collapsed -->
+      <div id="tour-dashboard-layout" class="flex items-center justify-end gap-2 text-sm text-gray-500" x-show="!find">
+        <span>{{.T.Get "Layout"}}:</span>
+        <span class="inline-flex items-center gap-0.5 rounded-md bg-gray-100 p-0.5 dark:bg-gray-900">
+          <button type="button" @click="setDashboardLocked(!$store.dashboardLocked.value)" :title="$store.dashboardLocked.value ? '{{.T.Get "Unlock layout"}}' : '{{.T.Get "Lock layout"}}'" :class="$store.dashboardLocked.value ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-950 dark:text-gray-50' : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-50'" class="rounded px-1.5 py-0.5 cursor-pointer"><i :class="$store.dashboardLocked.value ? 'ri-lock-line' : 'ri-lock-unlock-line'"></i></button>
+          <button type="button" @click="resetDashboardLayout()" title="{{.T.Get "Reset layout"}}" class="rounded px-1.5 py-0.5 cursor-pointer text-gray-500 hover:text-gray-900 dark:hover:text-gray-50"><i class="ri-arrow-go-back-line"></i></button>
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</div>
+
+{{template "usage" .}}
+
+{{template "onboarding" .}}
+
+{{if and .UserAllowed.summary (not .OnboardingShow)}}
+<script>
+// once a day, tell the user when yesterday's summary found something
+document.addEventListener('DOMContentLoaded', function() {
+    let shown = null;
+    try { shown = localStorage.getItem('summary_toast_date'); } catch (e) {}
+    fetch('/summary/latest.json', { credentials: 'same-origin' })
+        .then((r) => r.ok ? r.json() : null)
+        .then((d) => {
+            if (!d || !d.found || d.date === shown || (d.attention + d.look) === 0) return;
+            try { localStorage.setItem('summary_toast_date', d.date); } catch (e) {}
+            const parts = [];
+            if (d.attention) parts.push({{.T.Get "Needs your attention"}} + ': ' + d.attention);
+            if (d.look) parts.push({{.T.Get "Worth a look"}} + ': ' + d.look);
+            const msg = {{.T.Get "Yesterday's summary found something to check."}} + '\n' + parts.join(' · ');
+            setTimeout(() => showToast(msg, d.attention ? 'warning' : 'info', true, { label: {{.T.Get "View summary"}}, href: d.url }), 800);
+        })
+        .catch(() => {});
+});
+</script>
+{{end}}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const sortableContainer = document.getElementById('dashboard-sortable-area');
+
+    let locked = false;
+    try { locked = localStorage.getItem('dashboard_locked') === 'true'; } catch (e) {}
+    sortableContainer.classList.toggle('dashboard-locked', locked);
+
+    const sortable = Sortable.create(sortableContainer, {
+        disabled: locked,
+        animation: 150,
+        handle: '[id^="section-title-"]',
+        ghostClass: 'opacity-50',
+        filter: 'button',
+        preventOnFilter: false,
+        direction: 'vertical',
+        fallbackOnBody: true,
+        swapThreshold: 0.65,
+
+        onEnd: function() {
+            const order = sortable.toArray();
+            localStorage.setItem('dashboard_section_order', JSON.stringify(order));
+        }
+    });
+
+    window.addEventListener('dashboard-lock', function(e) {
+        sortable.option('disabled', e.detail);
+        sortableContainer.classList.toggle('dashboard-locked', e.detail);
+    });
+
+    const savedOrder = JSON.parse(localStorage.getItem('dashboard_section_order'));
+    if (savedOrder) {
+        savedOrder.forEach(key => {
+            const element = sortableContainer.querySelector(`[data-id="${key}"]`);
+            if (element) {
+                sortableContainer.appendChild(element);
+            }
+        });
+    }
+});
+</script>
+
+
+<!-- END templates/dashboard/dashboard.html -->
+{{end}}
