@@ -1,7 +1,7 @@
 Theme Name: Minimal
 Theme URI: https://github.com/stefanpejcic/minimal-openpanel-theme
-Author: OpenPanel
-Author URI: https://openpanel.com
+Author: Stefan Pejcic
+Author URI: https://pejcic.rs/blog/openpanel/openpanel-minimal-theme/
 Version: 1.0.0
 License: OpenPanel EULA
 License URI: https://github.com/stefanpejcic/OpenPanel/blob/main/LICENSE
