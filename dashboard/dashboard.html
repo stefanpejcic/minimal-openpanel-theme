@@ -150,6 +150,16 @@
         </dd>
       </div>
       {{end}}
+      {{if $.UserAllowed.emails}}
+      {{/* loaded after the page, only on plans with an hourly limit */}}
+      <div id="plan_tile_emails_hour" x-data="{ c: null }" x-init="fetch('/emails/sent-this-hour').then(r => r.ok ? r.json() : null).then(d => { if (d && d.available) c = d.counters.sort((a, b) => b.percent - a.percent)[0] || null }).catch(() => {})" x-cloak x-show="c">
+        <dt>{{$.T.Get "Emails this hour"}}</dt>
+        <dd>
+          <a href="/emails" :title="c && c.resets_in ? {{toJSON ($.T.Get "resets in {n} min")}}.replace('{n}', c.resets_in) : ''"><span :class="c && c.percent >= 100 ? 'mn-bad' : c && c.percent >= 80 ? 'mn-warn' : ''" x-text="c && c.used"></span><span class="mn-dim"> / <span x-text="c && c.limit"></span></span></a>
+          <span class="mn-meter" aria-hidden="true"><span :class="c && c.percent >= 100 ? 'mn-bad' : c && c.percent >= 80 ? 'mn-warn' : ''" :style="'width: ' + (c ? c.percent : 0) + '%'"></span></span>
+        </dd>
+      </div>
+      {{end}}
     </dl>
   </div>
   {{end}}
